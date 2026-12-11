@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SchoolMitra ERP — Class Teacher Permissions: Student Profile Update</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-bright: #2563eb;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.07), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 28px -4px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 84px;
+    }
+
+    /* Header & Role Simulator */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-bright) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(30, 64, 175, 0.25);
+      flex-shrink: 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-light);
+    }
+
+    .breadcrumb span.brand-name {
+      color: var(--primary-bright);
+      font-weight: 700;
+    }
+
+    .page-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .page-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .session-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    /* Interactive Role Simulator Switcher */
+    .simulator-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .sim-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sim-tab:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .sim-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .sim-tab.active-denied {
+      background: #ffffff;
+      color: var(--rose);
+      box-shadow: 0 1px 4px rgba(225, 29, 72, 0.12);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 24px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Strict Policy Banner */
+    .policy-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(to right, #fff1f2, #fffbeb);
+      border: 1px solid #fecdd3;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .policy-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #ffe4e6;
+      color: var(--rose);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .policy-content h2 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #881337;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .policy-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--rose);
+      color: #ffffff;
+    }
+
+    .policy-content p {
+      font-size: 13px;
+      color: #4c0519;
+      margin-top: 4px;
+    }
+
+    .policy-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+    }
+
+    /* Two-Column Top Grid */
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .card-body {
+      padding: 20px 22px;
+      flex: 1;
+    }
+
+    /* Locked Role Badge Box */
+    .locked-role-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      border: 1.5px solid var(--primary-border);
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .locked-role-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .role-badge-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .role-subtext {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+      white-space: nowrap;
+      cursor: help;
+    }
+
+    /* Tooltip */
+    .tooltip-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .tooltip-box {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      right: 0;
+      width: 260px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.45;
+      padding: 9px 12px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      z-index: 50;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      transform: translateY(4px);
+      pointer-events: none;
+    }
+
+    .tooltip-wrap:hover .tooltip-box {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Toggle Switch List */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .toggle-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .toggle-item:hover {
+      border-color: var(--primary-border);
+      background: #fafcff;
+    }
+
+    .toggle-item.locked-item {
+      background: #f8fafc;
+      border-color: var(--border);
+      grid-column: 1 / -1;
+    }
+
+    .toggle-info-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-info-desc {
+      font-size: 11.5px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    /* Pure CSS Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary-bright);
+    }
+
+    input:checked + .slider.emerald {
+      background-color: var(--emerald);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(18px);
+    }
+
+    input:disabled + .slider {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    /* Approval Radio Cards */
+    .radio-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .radio-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .radio-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .radio-card.selected-direct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .radio-card.selected-approval {
+      border-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .radio-card input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--primary-bright);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .radio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .radio-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .badge-sm {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-emerald {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge-amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .radio-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .sub-options {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border: 1px solid var(--amber-border);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sub-options.visible {
+      display: flex;
+    }
+
+    .sub-radio {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .sub-radio input {
+      margin-top: 2px;
+      accent-color: var(--amber);
+    }
+
+    .audit-footer {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .audit-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .audit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Field Matrix Card */
+    .matrix-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 22px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-tab:hover {
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .cat-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    .search-input {
+      padding: 7px 12px 7px 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 12.5px;
+      width: 210px;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary-bright);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn-outline {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .fields-grid {
+      padding: 20px 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+
+    .field-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      transition: all 0.15s ease;
+    }
+
+    .field-card.editable-on {
+      border-color: #cbd5e1;
+    }
+
+    .field-card.editable-off {
+      background: #f8fafc;
+      opacity: 0.85;
+    }
+
+    .field-card.hard-locked {
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+
+    .field-meta {
+      min-width: 0;
+    }
+
+    .field-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .field-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .tag-sensitive {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .tag-cat {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .hard-lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #ffe4e6;
+      color: var(--rose);
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid #fecdd3;
+      white-space: nowrap;
+      cursor: help;
+    }
+
+    /* Sticky Bottom Action Bar */
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: #0f172a;
+      color: #ffffff;
+      border-top: 1px solid #1e293b;
+      padding: 12px 24px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.15);
+    }
+
+    .sticky-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      font-size: 12.5px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
+    }
+
+    /* =========================================================
+       SIMULATOR VIEW 2: CLASS TEACHER VIEW (WEB & MOBILE APP)
+       ========================================================= */
+    .sim-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .teacher-profile-chip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 2px solid #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    .platform-toggle-group {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.35);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .plat-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .plat-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .ct-filter-bar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .ct-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+    }
+
+    .form-group label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .locked-select {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #f1f5f9;
+      color: #334155;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 165px;
+      cursor: not-allowed;
+    }
+
+    .active-select {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1.5px solid var(--primary-bright);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 230px;
+      cursor: pointer;
+    }
+
+    .no-add-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px dashed var(--rose-border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Mobile App Frame Wrapper */
+    .mobile-frame-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .mobile-device {
+      width: 100%;
+      max-width: 410px;
+      border: 10px solid #1e293b;
+      border-radius: 34px;
+      background: #f8fafc;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .mobile-notch {
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 18px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .mobile-app-header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 14px 16px;
+    }
+
+    .ct-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .ct-input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ct-input-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .ct-input {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .ct-input:focus {
+      outline: none;
+      border-color: var(--primary-bright);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .ct-input:disabled {
+      background: #f1f5f9;
+      color: #64748b;
+      border-color: #e2e8f0;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================
+       SIMULATOR VIEW 3: SUBJECT TEACHER VIEW (ACCESS DENIED)
+       ========================================================= */
+    .denied-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .denied-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .denied-card {
+      background: #ffffff;
+      border: 1.5px solid var(--rose-border);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .denied-shield {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .denied-code {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--rose-bg);
+      color: var(--rose);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .denied-card h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .denied-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto 20px;
+    }
+
+    .denied-checklist {
+      text-align: left;
+      max-width: 460px;
+      margin: 0 auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .denied-checklist li {
+      list-style: none;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 82px;
+      right: 24px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--emerald);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 400px;
+      animation: slideIn 0.22s ease;
+    }
+
+    .toast.amber {
+      border-left-color: var(--amber);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION & ROLE SIMULATOR BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="breadcrumb">
+            <span class="brand-name">SchoolMitra ERP</span>
+            <span>&rsaquo;</span>
+            <span>Admin Settings</span>
+            <span>&rsaquo;</span>
+            <span>Role &amp; Access Control</span>
+            <span>&rsaquo;</span>
+            <span style="color: #0f172a; font-weight: 600;">Student Profile Update</span>
+          </div>
+          <div class="page-title-row">
+            <h1 class="page-title">Class Teacher Permissions: Student Profile Update</h1>
+            <span class="session-badge">Session 2026-27</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Way Interactive Role Simulator Switcher -->
+      <nav class="simulator-bar" aria-label="Role View Simulator">
+        <button type="button" class="sim-tab active" id="tab-admin" onclick="switchView('admin')">
+          <span class="dot" style="background: #2563eb;"></span>
+          Admin Settings
+        </button>
+        <button type="button" class="sim-tab" id="tab-classteacher" onclick="switchView('classteacher')">
+          <span class="dot" style="background: #059669;"></span>
+          Preview: Class Teacher View
+        </button>
+        <button type="button" class="sim-tab" id="tab-subjectteacher" onclick="switchView('subjectteacher')">
+          <span class="dot" style="background: #e11d48;"></span>
+          Preview: Subject Teacher View (Access Denied)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =================================================================
+         VIEW 1: SUPER ADMIN SETTINGS (DEFAULT CONFIGURATION VIEW)
+         ================================================================= -->
+    <div id="view-admin" class="view-panel active">
+
+      <!-- Strict Policy Banner -->
+      <div class="policy-banner" role="region" aria-label="Strict Access Policy">
+        <div class="policy-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <div class="policy-content">
+          <h2>
+            Class Teacher Only &amp; Update-Only Policy Enforced
+            <span class="policy-pill">Strict ERP Guardrail</span>
+          </h2>
+          <p>
+            <strong>ONLY mapped Class Teachers</strong> can view and update existing student profiles of their own assigned <strong>Class &amp; Section</strong> on Web &amp; Mobile App. Subject Teachers have <strong>zero access</strong>, and <strong>Add New Student / Admission</strong> is completely hidden in UI and blocked at API level (<code>POST /api/students</code> &rarr; <code>403 Forbidden</code>).
+          </p>
+        </div>
+      </div>
+
+      <!-- Top 2-Column Configuration Cards -->
+      <div class="grid-top">
+
+        <!-- CARD 1: Role Scope & Platform Controls -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">1. Role Scope &amp; Platform Controls</h2>
+                <p class="card-subtitle">Restrict edit rights strictly to Class Teachers across Web &amp; Mobile App.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <!-- Locked Role Badge -->
+            <div class="locked-role-box">
+              <div class="locked-role-left">
+                <div style="width: 34px; height: 34px; border-radius: 9px; background: #dbeafe; color: #1e40af; display: flex; align-items: center; justify-content: center;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="role-badge-main">Class Teacher Only (Subject Teachers Excluded)</div>
+                  <div class="role-subtext">Verified dynamically via Master Setup &rarr; Class Teacher Mapping</div>
+                </div>
+              </div>
+
+              <div class="tooltip-wrap">
+                <span class="lock-pill">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                  Role Locked
+                </span>
+                <div class="tooltip-box">
+                  Subject Teachers &amp; Co-Teachers are strictly excluded from accessing or editing student profiles on both Web and App.
+                </div>
+              </div>
+            </div>
+
+            <!-- Platform & Feature Toggles -->
+            <div class="toggle-grid">
+              <div class="toggle-item">
+                <div>
+                  <div class="toggle-info-title">Web Portal Profile Edit</div>
+                  <div class="toggle-info-desc">Single student edit on Class Teacher Web</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="chkWebEdit" checked onchange="updateSummaryBar()" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-item">
+                <div>
+                  <div class="toggle-info-title">Teacher Mobile App Edit</div>
+                  <div class="toggle-info-desc">Profile update via Android &amp; iOS App</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="chkAppEdit" checked onchange="updateSummaryBar()" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-item">
+                <div>
+                  <div class="toggle-info-title">Bulk Edit on Web</div>
+                  <div class="toggle-info-desc">Class-wise grid edit for assigned Section</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="chkBulkEdit" checked onchange="updateSummaryBar()" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-item">
+                <div>
+                  <div class="toggle-info-title">Live Camera Photo on App</div>
+                  <div class="toggle-info-desc">Capture &amp; upload ID photo directly</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="chkCameraPhoto" checked onchange="updateSummaryBar()" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <!-- Auto-Lock Class & Section Dropdowns (ON & Locked) -->
+              <div class="toggle-item locked-item">
+                <div>
+                  <div class="toggle-info-title">
+                    Auto-Lock Class &amp; Section Dropdowns
+                    <span class="badge-sm badge-emerald">Mandatory ON</span>
+                  </div>
+                  <div class="toggle-info-desc">
+                    Class &amp; Section filters auto-lock to the teacher's mapped section; other classes remain hidden.
+                  </div>
+                </div>
+                <label class="switch" title="Permanently enabled for Class Teacher isolation">
+                  <input type="checkbox" checked disabled />
+                  <span class="slider emerald"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 2: Approval Workflow (Maker-Checker) & Audit Trail -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon" style="background: #fef3c7; color: #d97706;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">2. Approval Workflow &amp; Audit Trail</h2>
+                <p class="card-subtitle">Choose direct sync or Admin Maker-Checker verification.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="radio-stack">
+              <!-- Option A: Direct Update Mode -->
+              <label class="radio-card selected-direct" id="cardDirectMode">
+                <input type="radio" name="approvalMode" value="direct" checked onchange="handleApprovalChange()" />
+                <div style="flex: 1;">
+                  <div class="radio-header">
+                    <span class="radio-title">Direct Update Mode</span>
+                    <span class="badge-sm badge-emerald">Immediate Save</span>
+                  </div>
+                  <p class="radio-desc">
+                    Class Teacher updates save instantly to the Student Master profile with full audit logging.
+                  </p>
+                </div>
+              </label>
+
+              <!-- Option B: Admin Approval Mode -->
+              <label class="radio-card" id="cardApprovalMode">
+                <input type="radio" name="approvalMode" value="approval" onchange="handleApprovalChange()" />
+                <div style="flex: 1;">
+                  <div class="radio-header">
+                    <span class="radio-title">Admin Approval Mode (Maker-Checker)</span>
+                    <span class="badge-sm badge-amber">Pending Queue</span>
+                  </div>
+                  <p class="radio-desc">
+                    Edits go to Admin <strong>Pending Approval</strong> queue showing <em>Old vs. New</em> value diff before publishing.
+                  </p>
+
+                  <!-- Sub-options shown when Approval Mode is selected -->
+                  <div class="sub-options" id="approvalSubBox" onclick="event.stopPropagation()">
+                    <label class="sub-radio">
+                      <input type="radio" name="approvalScope" value="sensitive" checked onchange="updateSummaryBar()" />
+                      <span><strong>Require approval only for sensitive fields</strong> (Primary Mobile, Student Name, DOB, Aadhaar)</span>
+                    </label>
+                    <label class="sub-radio">
+                      <input type="radio" name="approvalScope" value="all" onchange="updateSummaryBar()" />
+                      <span><strong>Require approval for all edits</strong> (Every modified field queued for Admin review)</span>
+                    </label>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Mandatory Audit Trail Logging Badge -->
+            <div class="audit-footer">
+              <div class="audit-left">
+                <span class="audit-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  Audit Trail: MANDATORY ON
+                </span>
+                <span style="font-size: 11.5px; color: #475569;">
+                  Records <code>Student ID</code>, <code>Field</code>, <code>Old &rarr; New Value</code>, <code>Class Teacher ID</code>, <code>Web/App</code> &amp; <code>Timestamp</code>.
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- CARD 3: Field-Level Permission Matrix -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <line x1="3" y1="9" x2="21" y2="9"/>
+                <line x1="9" y1="21" x2="9" y2="9"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="card-title">3. Field-Level Permission Matrix (21 Student Fields)</h2>
+              <p class="card-subtitle">Toggle which fields Class Teachers can edit. Financial, Class/Section &amp; Lifecycle fields are permanently locked.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs & Search Toolbar -->
+        <div class="matrix-toolbar">
+          <div class="cat-tabs" id="categoryTabs">
+            <button type="button" class="cat-tab active" data-cat="ALL" onclick="setCategory('ALL')">All (21)</button>
+            <button type="button" class="cat-tab" data-cat="Personal & Photo" onclick="setCategory('Personal & Photo')">Personal &amp; Photo (8)</button>
+            <button type="button" class="cat-tab" data-cat="Contact & Address" onclick="setCategory('Contact & Address')">Contact &amp; Address (4)</button>
+            <button type="button" class="cat-tab" data-cat="Parent Details" onclick="setCategory('Parent Details')">Parent Details (4)</button>
+            <button type="button" class="cat-tab" data-cat="Academic & System" onclick="setCategory('Academic & System')">Academic &amp; System (5)</button>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="fieldSearch" class="search-input" placeholder="Search field name..." oninput="renderFieldsGrid()" />
+            </div>
+            <button type="button" class="btn-outline" onclick="enableAllRecommended()">Enable All Recommended</button>
+            <button type="button" class="btn-outline" onclick="lockSensitiveFields()">Lock Sensitive Fields</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Fields Grid -->
+        <div class="fields-grid" id="fieldsGrid"></div>
+      </section>
+    </div>
+
+    <!-- =================================================================
+         VIEW 2: PREVIEW — CLASS TEACHER VIEW (WEB & MOBILE APP)
+         ================================================================= -->
+    <div id="view-classteacher" class="view-panel">
+      <!-- Logged-in Class Teacher Banner -->
+      <div class="sim-banner">
+        <div class="teacher-profile-chip">
+          <div class="avatar-circle">NV</div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <strong style="font-size: 15.5px;">Mrs. Neha Verma</strong>
+              <span style="background: #10b981; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">
+                Mapped Class Teacher: Class VIII - Section B
+              </span>
+            </div>
+            <div style="font-size: 12.5px; color: #dbeafe; margin-top: 2px;">
+              Role ID: <code>EMP-1042</code> &bull; Scope: Strictly Class VIII-B (38 Students) &bull; Add Student Disabled
+            </div>
+          </div>
+        </div>
+
+        <!-- Web vs Mobile App Preview Switcher -->
+        <div class="platform-toggle-group">
+          <button type="button" class="plat-btn active" id="platWebBtn" onclick="setCtPlatform('web')">Web Portal View</button>
+          <button type="button" class="plat-btn" id="platAppBtn" onclick="setCtPlatform('app')">Mobile App View</button>
+        </div>
+      </div>
+
+      <!-- WEB PORTAL SIMULATOR -->
+      <div id="ct-web-container">
+        <!-- Locked Class/Section Bar + No Add Student Indicator -->
+        <div class="ct-filter-bar">
+          <div class="ct-controls">
+            <div class="form-group">
+              <label>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2.4">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Class (Auto-Locked)
+              </label>
+              <select class="locked-select" disabled>
+                <option>Class VIII (Assigned)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2.4">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Section (Auto-Locked)
+              </label>
+              <select class="locked-select" disabled>
+                <option>Section B (Assigned)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Select Student (Class VIII-B)</label>
+              <select class="active-select" id="ctStudentSelect" onchange="renderClassTeacherForm()">
+                <option value="0">Roll 01 — Aarav Sharma (SM-2022-410)</option>
+                <option value="1">Roll 02 — Ananya Singh (SM-2022-418)</option>
+                <option value="2">Roll 03 — Mohd. Zaid Khan (SM-2022-425)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Explicit confirmation that Add New Student button does not exist -->
+          <div class="no-add-indicator" title="Creation API and New Admission UI are hidden for Teachers">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+            </svg>
+            "Add New Student" Hidden (Update-Only Mode)
+          </div>
+        </div>
+
+        <!-- Live Editable Student Profile Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon" style="background: #ecfdf5; color: #059669;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="card-title" id="ctFormTitle">Update Student Profile: Aarav Sharma</h3>
+                <p class="card-subtitle" id="ctWorkflowHint">Reflecting live Admin field locks &amp; workflow settings.</p>
+              </div>
+            </div>
+            <span id="ctModeBadge" class="badge-sm badge-emerald">Direct Save Active</span>
+          </div>
+
+          <div class="card-body">
+            <div class="ct-form-grid" id="ctWebFormGrid"></div>
+
+            <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+              <span style="font-size: 12px; color: var(--text-light);">
+                Every change is logged under <strong>Mrs. Neha Verma (EMP-1042)</strong> via <strong>Web Portal</strong>.
+              </span>
+              <button type="button" class="btn-primary" onclick="simulateCtSubmit('Web Portal')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span id="ctSubmitBtnLabel">Update Student Profile</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE APP SIMULATOR -->
+      <div id="ct-app-container" style="display: none;">
+        <div class="mobile-frame-wrap">
+          <div class="mobile-device">
+            <div class="mobile-notch">
+              <span>9:41 AM</span>
+              <span>SchoolMitra Teacher App</span>
+              <span>5G &bull; 100%</span>
+            </div>
+            <div class="mobile-app-header">
+              <div style="font-size: 11px; opacity: 0.85;">Class VIII - Section B (Locked)</div>
+              <div style="font-size: 16px; font-weight: 800; margin-top: 2px;">Edit Student Profile</div>
+              <div style="font-size: 11px; color: #bfdbfe; margin-top: 2px;">No "Add Admission" Option &bull; Camera Photo Ready</div>
+            </div>
+            <div style="padding: 16px; max-height: 520px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;" id="ctMobileFormList">
+              <!-- Populated dynamically -->
+            </div>
+            <div style="padding: 12px 16px; background: #ffffff; border-top: 1px solid var(--border);">
+              <button type="button" class="btn-primary" style="width: 100%; justify-content: center;" onclick="simulateCtSubmit('Teacher Mobile App')">
+                Save via Mobile App
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         VIEW 3: PREVIEW — SUBJECT TEACHER VIEW (ACCESS DENIED)
+         ================================================================= -->
+    <div id="view-subjectteacher" class="view-panel">
+      <!-- Logged-in Subject Teacher Banner -->
+      <div class="sim-banner" style="background: linear-gradient(135deg, #334155 0%, #1e293b 100%);">
+        <div class="teacher-profile-chip">
+          <div class="avatar-circle" style="background: #e11d48; border-color: #fda4af;">RT</div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <strong style="font-size: 15.5px;">Mr. Rajesh Tiwari</strong>
+              <span style="background: #e11d48; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">
+                Subject Teacher: Mathematics (No Class Teacher Mapping)
+              </span>
+            </div>
+            <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">
+              Role ID: <code>EMP-1089</code> &bull; Teaches Classes VII-A, VIII-B, IX-A &bull; Class Teacher Mapping: <strong>None</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="denied-grid">
+        <!-- Web Portal 403 / Module Restricted Screen -->
+        <div class="denied-card">
+          <div class="denied-shield">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <div>
+            <span class="denied-code">403 Forbidden &bull; Web Portal Module Hidden</span>
+          </div>
+          <h2>Access Restricted: Class Teacher Only</h2>
+          <p>
+            <strong>Student Profile Update is restricted strictly to the assigned Class Teacher.</strong> Because your profile is not mapped as a Class Teacher in Master Setup, student profile editing and new admissions are disabled.
+          </p>
+          <ul class="denied-checklist">
+            <li>
+              <span style="color: #e11d48; font-weight: 800;">&times;</span>
+              <span><strong>Web Sidebar Menu:</strong> "Update Student Profile" &amp; "Bulk Student Edit" links are completely hidden.</span>
+            </li>
+            <li>
+              <span style="color: #e11d48; font-weight: 800;">&times;</span>
+              <span><strong>Backend API Guard:</strong> Direct URL or API requests (<code>PUT /api/students/:id</code>) return <code>403 Access Denied</code>.</span>
+            </li>
+            <li>
+              <span style="color: #2563eb; font-weight: 800;">&#9432;</span>
+              <span><strong>Need Access?</strong> Contact School Admin if your Class Teacher mapping is pending in <em>Master Setup &rarr; Class Teacher Allocation</em>.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Mobile App View-Only / No Edit Rights Preview -->
+        <div class="mobile-device" style="margin: 0 auto;">
+          <div class="mobile-notch">
+            <span>9:41 AM</span>
+            <span>Teacher Mobile App</span>
+            <span>5G</span>
+          </div>
+          <div style="background: #1e293b; color: #fff; padding: 14px 16px;">
+            <div style="font-size: 11px; color: #94a3b8;">Subject Teacher Login</div>
+            <div style="font-size: 15px; font-weight: 700;">Student Directory (View-Only)</div>
+          </div>
+          <div style="padding: 18px 16px; text-align: center;">
+            <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 14px; color: #881337; margin-bottom: 14px;">
+              <strong style="display: block; font-size: 13px; margin-bottom: 4px;">No Profile Edit Rights</strong>
+              <span style="font-size: 12px; line-height: 1.4; display: block;">
+                Student Profile Update is restricted strictly to the assigned Class Teacher. Contact Admin if Class Teacher mapping is pending.
+              </span>
+            </div>
+
+            <div style="background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: left; opacity: 0.75;">
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase;">Available App Modules</div>
+              <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600;">
+                <div style="padding: 8px 10px; background: #f8fafc; border-radius: 8px; color: #059669;">&#10003; Subject Attendance &amp; Homework</div>
+                <div style="padding: 8px 10px; background: #f8fafc; border-radius: 8px; color: #059669;">&#10003; Exam Marks Entry (Mathematics)</div>
+                <div style="padding: 8px 10px; background: #fff1f2; border-radius: 8px; color: #e11d48;">&#128274; Update Student Profile (Hidden)</div>
+                <div style="padding: 8px 10px; background: #fff1f2; border-radius: 8px; color: #e11d48;">&#128274; Add New Student (Disabled)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- STICKY BOTTOM SUMMARY & SAVE BAR -->
+  <footer class="sticky-footer" id="adminStickyBar">
+    <div class="sticky-inner">
+      <div class="summary-stats">
+        <span class="stat-pill" style="color: #60a5fa;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          Role: Class Teacher Only
+        </span>
+        <span class="stat-pill" style="color: #34d399;" id="statEditableCount">16 Editable Fields</span>
+        <span class="stat-pill" style="color: #fb7185;" id="statLockedCount">5 Hard-Locked</span>
+        <span class="stat-pill" style="color: #fbbf24;" id="statApprovalMode">Workflow: Direct Save</span>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="savePermissionRules()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/>
+          <polyline points="7 3 7 8 15 8"/>
+        </svg>
+        Save Permission Rules
+      </button>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // 21 Student Profile Fields (16 Configurable + 5 Hard-Locked System/Financial Fields)
+    const studentFields = [
+      // Personal & Photo (8)
+      { id: 'student_photo', label: 'Student Photo (ID Card)', category: 'Personal & Photo', editable: true, hardLocked: false, sensitive: false, sample: ['Photo_Aarav.jpg', 'Photo_Ananya.jpg', 'Photo_Zaid.jpg'] },
+      { id: 'student_name', label: 'Student Full Name', category: 'Personal & Photo', editable: true, hardLocked: false, sensitive: true, sample: ['Aarav Sharma', 'Ananya Singh', 'Mohd. Zaid Khan'] },
+      { id: 'roll_no', label: 'Roll Number', category: 'Personal & Photo', editable: true, hardLocked: false, sensitive: false, sample: ['01', '02', '03'] },
+      { id: 'dob', label: 'Date of Birth (DOB)', category: 'Personal & Photo', editable: true, hardLocked: false, sensitive: true, sample: ['12-May-2013', '24-Sep-2013', '03-Jan-2013'] },
+      { id: 'gender', label: 'Gender', category: 'Personal & Photo', editable: true, hardLocked: false, sensitive: false, sample: ['Male', 'Female', 'Male'] },
+      { id: 'aadhaar_no', label: 'Aadhaar Number (12-Digit)', category: 'Personal & Photo', editable: true, hardLocked: false, sensitive: true, sample: ['XXXX-XXXX-8912', 'XXXX-XXXX-3401', 'XXXX-XXXX-7745'] },
+      { id: 'blood_group', label: 'Blood Group', category: 'Personal & Photo', editable: true, hardLocked: false, sensitive: false, sample: ['O+', 'B+', 'A+'] },
+      { id: 'category_caste', label: 'Social Category (Gen/OBC/SC/ST)', category: 'Personal & Photo', editable: true, hardLocked: false, sensitive: false, sample: ['General', 'General', 'OBC'] },
+
+      // Contact & Address (4)
+      { id: 'primary_mobile', label: 'Primary Mobile / WhatsApp No.', category: 'Contact & Address', editable: true, hardLocked: false, sensitive: true, sample: ['+91 98370 11223', '+91 94122 55667', '+91 97190 88990'] },
+      { id: 'alt_mobile', label: 'Alternate Emergency Mobile', category: 'Contact & Address', editable: true, hardLocked: false, sensitive: false, sample: ['+91 98371 44556', '+91 94123 77889', '+91 97191 22334'] },
+      { id: 'email_id', label: 'Parent Email ID', category: 'Contact & Address', editable: true, hardLocked: false, sensitive: false, sample: ['vikas.sharma@email.com', 'rajeev.singh@email.com', 'imran.khan@email.com'] },
+      { id: 'address', label: 'Residential Address & Pin Code', category: 'Contact & Address', editable: true, hardLocked: false, sensitive: false, sample: ['A-14, Awas Vikas Colony, Bijnor - 246701', '22, Civil Lines, Bijnor - 246701', '108, Shastri Nagar, Bijnor - 246701'] },
+
+      // Parent Details (4)
+      { id: 'father_name', label: "Father's Full Name", category: 'Parent Details', editable: true, hardLocked: false, sensitive: false, sample: ['Mr. Vikas Sharma', 'Mr. Rajeev Singh', 'Mr. Imran Khan'] },
+      { id: 'father_occ', label: "Father's Occupation", category: 'Parent Details', editable: true, hardLocked: false, sensitive: false, sample: ['Bank Manager', 'Advocate', 'Business'] },
+      { id: 'mother_name', label: "Mother's Full Name", category: 'Parent Details', editable: true, hardLocked: false, sensitive: false, sample: ['Mrs. Pooja Sharma', 'Mrs. Kavita Singh', 'Mrs. Ayesha Khan'] },
+      { id: 'mother_occ', label: "Mother's Occupation", category: 'Parent Details', editable: true, hardLocked: false, sensitive: false, sample: ['Teacher', 'Homemaker', 'Doctor'] },
+
+      // Academic & System — Permanently Hard-Locked (5)
+      { id: 'admission_no', label: 'Admission / Scholar Number', category: 'Academic & System', editable: false, hardLocked: true, lockReason: 'Permanent School ID — Locked to protect TC & historical ledger integrity.', sample: ['SM-2022-410', 'SM-2022-418', 'SM-2022-425'] },
+      { id: 'class_section', label: 'Class & Section Allocation', category: 'Academic & System', editable: false, hardLocked: true, lockReason: 'Admin Only — Section transfer or promotion requires Admin rights.', sample: ['Class VIII - Section B', 'Class VIII - Section B', 'Class VIII - Section B'] },
+      { id: 'fee_group', label: 'Fee Group / Concession Slab', category: 'Academic & System', editable: false, hardLocked: true, lockReason: 'Accounts Locked — Tied directly to fee invoices & scholarship waivers.', sample: ['Regular Tuition Slab', 'Sibling Concession (10%)', 'Regular Tuition Slab'] },
+      { id: 'transport_route', label: 'Transport / Bus Route', category: 'Academic & System', editable: false, hardLocked: true, lockReason: 'Transport Admin Only — Linked to monthly bus fee billing.', sample: ['Route 03 - Station Road', 'Self / Walker', 'Route 01 - Jansath Bus Stand'] },
+      { id: 'student_status', label: 'Student Status (Active / TC / Left)', category: 'Academic & System', editable: false, hardLocked: true, lockReason: 'Admin Only — Issuing Transfer Certificate (TC) requires Principal/Admin approval.', sample: ['Active', 'Active', 'Active'] }
+    ];
+
+    let activeCategory = 'ALL';
+    let ctPlatform = 'web';
+
+    // Switch between Admin Settings, Class Teacher Preview, and Subject Teacher Access Denied Preview
+    function switchView(viewName) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.sim-tab').forEach(t => {
+        t.classList.remove('active', 'active-denied');
+      });
+
+      document.getElementById('view-' + viewName).classList.add('active');
+      const activeTab = document.getElementById('tab-' + viewName);
+      if (viewName === 'subjectteacher') {
+        activeTab.classList.add('active-denied');
+      } else {
+        activeTab.classList.add('active');
+      }
+
+      // Show sticky footer only in Admin view
+      document.getElementById('adminStickyBar').style.display = viewName === 'admin' ? 'block' : 'none';
+
+      if (viewName === 'classteacher') {
+        renderClassTeacherForm();
+      }
+    }
+
+    // Category filter handler
+    function setCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      renderFieldsGrid();
+    }
+
+    // Render Field-Level Permission Matrix
+    function renderFieldsGrid() {
+      const grid = document.getElementById('fieldsGrid');
+      const query = document.getElementById('fieldSearch').value.trim().toLowerCase();
+
+      const filtered = studentFields.filter(f => {
+        const matchCat = activeCategory === 'ALL' || f.category === activeCategory;
+        const matchText = !query || f.label.toLowerCase().includes(query) || f.category.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 32px; color: #64748b; font-size: 13.5px;">No matching student profile fields found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(f => {
+        if (f.hardLocked) {
+          return `
+            <div class="field-card hard-locked">
+              <div class="field-meta">
+                <div class="field-name-row">
+                  <span class="field-name">${f.label}</span>
+                </div>
+                <div class="tag-cat">${f.category}</div>
+              </div>
+              <div class="tooltip-wrap">
+                <span class="hard-lock-badge">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                  System Locked
+                </span>
+                <div class="tooltip-box">${f.lockReason}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="field-card ${f.editable ? 'editable-on' : 'editable-off'}">
+            <div class="field-meta">
+              <div class="field-name-row">
+                <span class="field-name">${f.label}</span>
+                ${f.sensitive ? '<span class="tag-sensitive">Sensitive</span>' : ''}
+              </div>
+              <div class="tag-cat">${f.category} &bull; <strong style="color: ${f.editable ? '#059669' : '#64748b'};">${f.editable ? 'Editable' : 'Read-Only'}</strong></div>
+            </div>
+            <label class="switch" title="Toggle Class Teacher edit right for ${f.label}">
+              <input type="checkbox" ${f.editable ? 'checked' : ''} onchange="toggleField('${f.id}')" />
+              <span class="slider emerald"></span>
+            </label>
+          </div>
+        `;
+      }).join('');
+
+      updateSummaryBar();
+    }
+
+    function toggleField(id) {
+      const item = studentFields.find(f => f.id === id);
+      if (item && !item.hardLocked) {
+        item.editable = !item.editable;
+        renderFieldsGrid();
+      }
+    }
+
+    function enableAllRecommended() {
+      studentFields.forEach(f => {
+        if (!f.hardLocked) f.editable = true;
+      });
+      renderFieldsGrid();
+      showToast('All 16 recommended fields enabled for Class Teachers.');
+    }
+
+    function lockSensitiveFields() {
+      studentFields.forEach(f => {
+        if (!f.hardLocked && f.sensitive) f.editable = false;
+      });
+      renderFieldsGrid();
+      showToast('Sensitive fields (Name, DOB, Aadhaar, Primary Mobile) locked to Read-Only.', 'amber');
+    }
+
+    // Handle Approval Workflow Radio Switch
+    function handleApprovalChange() {
+      const mode = document.querySelector('input[name="approvalMode"]:checked').value;
+      const cardDirect = document.getElementById('cardDirectMode');
+      const cardApproval = document.getElementById('cardApprovalMode');
+      const subBox = document.getElementById('approvalSubBox');
+
+      if (mode === 'direct') {
+        cardDirect.classList.add('selected-direct');
+        cardApproval.classList.remove('selected-approval');
+        subBox.classList.remove('visible');
+      } else {
+        cardDirect.classList.remove('selected-direct');
+        cardApproval.classList.add('selected-approval');
+        subBox.classList.add('visible');
+      }
+      updateSummaryBar();
+    }
+
+    // Update Sticky Footer Summary Counts
+    function updateSummaryBar() {
+      const editableCount = studentFields.filter(f => f.editable).length;
+      const lockedCount = studentFields.filter(f => !f.editable).length;
+      const mode = document.querySelector('input[name="approvalMode"]:checked').value;
+
+      document.getElementById('statEditableCount').textContent = `${editableCount} Editable Fields`;
+      document.getElementById('statLockedCount').textContent = `${lockedCount} Locked Fields`;
+      document.getElementById('statApprovalMode').textContent =
+        mode === 'direct' ? 'Workflow: Direct Save' : 'Workflow: Admin Approval Queue';
+    }
+
+    function savePermissionRules() {
+      const editableCount = studentFields.filter(f => f.editable).length;
+      const mode = document.querySelector('input[name="approvalMode"]:checked').value;
+      const label = mode === 'direct' ? 'Direct Update' : 'Admin Maker-Checker Approval';
+      showToast(`Saved! Class Teacher Only policy active (${editableCount} editable fields, ${label}).`);
+    }
+
+    // =========================================================
+    // CLASS TEACHER VIEW RENDERING
+    // =========================================================
+    function setCtPlatform(plat) {
+      ctPlatform = plat;
+      document.getElementById('platWebBtn').classList.toggle('active', plat === 'web');
+      document.getElementById('platAppBtn').classList.toggle('active', plat === 'app');
+      document.getElementById('ct-web-container').style.display = plat === 'web' ? 'block' : 'none';
+      document.getElementById('ct-app-container').style.display = plat === 'app' ? 'block' : 'none';
+    }
+
+    function renderClassTeacherForm() {
+      const idx = parseInt(document.getElementById('ctStudentSelect').value, 10) || 0;
+      const studentNames = ['Aarav Sharma', 'Ananya Singh', 'Mohd. Zaid Khan'];
+      const mode = document.querySelector('input[name="approvalMode"]:checked').value;
+
+      document.getElementById('ctFormTitle').textContent = `Update Student Profile: ${studentNames[idx]}`;
+      const badge = document.getElementById('ctModeBadge');
+      const btnLabel = document.getElementById('ctSubmitBtnLabel');
+
+      if (mode === 'direct') {
+        badge.className = 'badge-sm badge-emerald';
+        badge.textContent = 'Direct Save Active';
+        btnLabel.textContent = 'Update Student Profile';
+      } else {
+        badge.className = 'badge-sm badge-amber';
+        badge.textContent = 'Requires Admin Approval';
+        btnLabel.textContent = 'Submit Changes for Admin Approval';
+      }
+
+      // Render Web Form
+      const webGrid = document.getElementById('ctWebFormGrid');
+      webGrid.innerHTML = studentFields.map(f => {
+        const val = f.sample[idx];
+        const statusTag = f.editable
+          ? `<span style="color: #059669; font-size: 11px; font-weight: 700;">Editable</span>`
+          : `<span style="color: #e11d48; font-size: 11px; font-weight: 700;">&#128274; Locked</span>`;
+
+        return `
+          <div class="ct-input-box">
+            <div class="ct-input-label">
+              <span>${f.label}</span>
+              ${statusTag}
+            </div>
+            <input type="text" class="ct-input" value="${val}" ${f.editable ? '' : 'disabled'} />
+          </div>
+        `;
+      }).join('');
+
+      // Render Mobile App Form
+      const mobileList = document.getElementById('ctMobileFormList');
+      mobileList.innerHTML = studentFields.slice(0, 12).map(f => {
+        const val = f.sample[idx];
+        return `
+          <div style="background: #ffffff; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);">
+            <div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; margin-bottom: 4px;">
+              <span>${f.label}</span>
+              <span style="color: ${f.editable ? '#059669' : '#e11d48'};">${f.editable ? 'Edit' : 'Locked'}</span>
+            </div>
+            <input type="text" class="ct-input" style="width: 100%; font-size: 12.5px; padding: 7px 10px;" value="${val}" ${f.editable ? '' : 'disabled'} />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function simulateCtSubmit(source) {
+      const mode = document.querySelector('input[name="approvalMode"]:checked').value;
+      if (mode === 'direct') {
+        showToast(`Updated directly by Class Teacher Mrs. Neha Verma via ${source}. Audit log recorded.`);
+      } else {
+        showToast(`Submitted via ${source} to Admin Pending Approval queue (Old vs. New diff generated).`, 'amber');
+      }
+    }
+
+    // Toast Helper
+    function showToast(msg, variant = 'emerald') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast' + (variant === 'amber' ? ' amber' : '');
+      toast.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${variant === 'amber' ? '#fbbf24' : '#34d399'}" stroke-width="2.5" style="flex-shrink:0;">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>${msg}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(16px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3600);
+    }
+
+    // Initialize
+    renderFieldsGrid();
+    renderClassTeacherForm();
+  </script>
+</body>
+</html>
